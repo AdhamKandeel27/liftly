@@ -25,6 +25,7 @@ create table if not exists public.user_settings (
   units       text not null default 'kg',
   theme       text not null default 'dark',
   increments  jsonb not null default '{}'::jsonb,
+  milestones  jsonb not null default '{}'::jsonb, -- first pull-up checklist
   updated_at  timestamptz not null,
   deleted     boolean not null default false,
   synced_at   timestamptz not null default clock_timestamp()

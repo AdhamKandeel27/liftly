@@ -18,6 +18,7 @@ export const COLUMNS: Record<TableName, Record<string, Col>> = {
     units: { type: "text" },
     theme: { type: "text" },
     increments: { type: "json-object" },
+    milestones: { type: "json-object" },
     ...base,
   },
   workout_sessions: {

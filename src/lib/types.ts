@@ -54,6 +54,7 @@ export interface UserSettings extends SyncFields {
   units: "kg";
   theme: "dark" | "light";
   increments: Partial<Record<ExerciseType, number>>;
+  milestones: Record<string, boolean>;
 }
 
 export interface ExerciseMedia extends SyncFields {
@@ -92,4 +93,5 @@ export const DEFAULT_SETTINGS: Omit<UserSettings, "updated_at"> = {
   units: "kg",
   theme: "dark",
   increments: {},
+  milestones: {},
 };
