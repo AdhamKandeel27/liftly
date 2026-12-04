@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconMinus, IconPlus } from "./icons";
 
 function fmt(v: number | null): string {
@@ -33,10 +33,20 @@ export function Stepper({
   size?: "md" | "lg";
 }) {
   const [text, setText] = useState(fmt(value));
-  useEffect(() => setText(fmt(value)), [value]);
+  // Latest value, so rapid taps accumulate before the saved value re-renders.
+  const latest = useRef(value);
+  useEffect(() => {
+    latest.current = value;
+    setText(fmt(value));
+  }, [value]);
 
   const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v * 100) / 100));
-  const bump = (d: number) => onChange(clamp((value ?? 0) + d));
+  const bump = (d: number) => {
+    const v = clamp((latest.current ?? 0) + d);
+    latest.current = v;
+    setText(fmt(v));
+    onChange(v);
+  };
 
   const commit = (t: string) => {
     const n = Number(t.replace(",", "."));

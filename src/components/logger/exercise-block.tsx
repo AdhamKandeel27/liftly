@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { Exercise } from "@/data/program";
 import { haptic, primeAudio, useNow } from "@/lib/client/hooks";
-import { remove, save, saveMany } from "@/lib/client/store";
+import { patch, remove, save, saveMany } from "@/lib/client/store";
 import { buildSetRows } from "@/lib/client/workout-actions";
 import { formatDuration } from "@/lib/dates";
 import { incrementFor, type Suggestion } from "@/lib/progression";
@@ -42,13 +42,13 @@ export function ExerciseBlock({ ex, tag, session, sets, last, suggestion, settin
   const active = expanded ?? (firstOpen === -1 ? null : firstOpen);
   const step = incrementFor(ex, settings.increments) || 2.5;
 
-  const setSession = (patch: Partial<WorkoutSession>) => void save("workout_sessions", { ...session, ...patch });
+  const setSession = (changes: Partial<WorkoutSession>) => void patch("workout_sessions", session.id, changes);
 
-  const complete = async (row: SetLog, patch: Partial<SetLog> = {}) => {
+  const complete = async (row: SetLog, extra: Partial<SetLog> = {}) => {
     primeAudio();
-    const updated = { ...row, ...patch, done: true };
-    if (!ex.timed && updated.reps === null) updated.reps = ex.repMin ?? 0;
-    await save("set_logs", updated);
+    const changes: Partial<SetLog> = { ...extra, done: true };
+    if (!ex.timed && (extra.reps ?? row.reps) === null) changes.reps = ex.repMin ?? 0;
+    await patch("set_logs", row.id, changes);
     haptic(35);
     setExpanded(null);
     restTimer.start(ex.restSeconds, ex.name);
@@ -56,8 +56,20 @@ export function ExerciseBlock({ ex, tag, session, sets, last, suggestion, settin
     if (remaining.length === 0) onAllDone();
   };
 
+  /**
+   * Edit a value and carry it forward to later sets that are not done yet and
+   * still hold the old value, so changing set 1 to 40 kg sets the rest too.
+   */
+  const edit = (row: SetLog, key: "weight" | "reps", value: number | null) => {
+    const old = row[key];
+    void patch("set_logs", row.id, { [key]: value });
+    for (const s of sets) {
+      if (s.set_index > row.set_index && !s.done && (s[key] === old || s[key] === null)) void patch("set_logs", s.id, { [key]: value });
+    }
+  };
+
   const undo = (row: SetLog) => {
-    void save("set_logs", { ...row, done: false });
+    void patch("set_logs", row.id, { done: false });
     setExpanded(row.set_index);
   };
 
@@ -158,13 +170,13 @@ export function ExerciseBlock({ ex, tag, session, sets, last, suggestion, settin
                 Set {i + 1} of {sets.length}
               </p>
               {ex.timed ? (
-                <TimedSet row={s} onDone={(secs) => void complete(s, { seconds: secs })} onChange={(p) => void save("set_logs", { ...s, ...p })} />
+                <TimedSet row={s} onDone={(secs) => void complete(s, { seconds: secs })} onChange={(p) => void patch("set_logs", s.id, p)} />
               ) : (
                 <div className="space-y-2">
                   {ex.type !== "bodyweight" && (
-                    <Stepper label={`Set ${i + 1} weight`} value={s.weight} onChange={(v) => void save("set_logs", { ...s, weight: v })} step={step} decimal suffix="kg" size="lg" />
+                    <Stepper label={`Set ${i + 1} weight`} value={s.weight} onChange={(v) => edit(s, "weight", v)} step={step} decimal suffix="kg" size="lg" />
                   )}
-                  <Stepper label={`Set ${i + 1} reps`} value={s.reps} onChange={(v) => void save("set_logs", { ...s, reps: v })} step={1} suffix="reps" size="lg" />
+                  <Stepper label={`Set ${i + 1} reps`} value={s.reps} onChange={(v) => edit(s, "reps", v)} step={1} suffix="reps" size="lg" />
                   <button type="button" className="btn-primary w-full" onClick={() => (s.done ? setExpanded(null) : void complete(s))}>
                     <IconCheck size={22} />
                     {s.done ? "Save" : "Done"}
@@ -176,11 +188,13 @@ export function ExerciseBlock({ ex, tag, session, sets, last, suggestion, settin
             <li key={s.id} className="flex min-h-14 items-center border-t border-line pl-4">
               <button type="button" className="flex min-h-14 flex-1 items-center gap-3 text-left" onClick={() => setExpanded(i)} aria-label={`Edit set ${i + 1}`}>
                 <span className="num w-5 text-sm text-muted">{i + 1}</span>
-                <span className={`num text-lg ${s.done ? "font-semibold" : "text-muted"}`}>{formatSets([s], ex.timed) || "–"}</span>
+                <span className={`num text-lg ${s.done ? "font-semibold" : "text-muted"}`}>
+                  {ex.timed && !s.seconds ? "–" : formatSets([s], ex.timed) || "–"}
+                </span>
               </button>
               <button
                 type="button"
-                onClick={() => (s.done ? undo(s) : void complete(s))}
+                onClick={() => (s.done ? undo(s) : ex.timed && !s.seconds ? setExpanded(i) : void complete(s))}
                 className={`btn-icon mr-2 h-12 w-12 ${s.done ? "animate-pop bg-accent text-accent-ink" : "border-2 border-line text-muted"}`}
                 aria-label={s.done ? `Set ${i + 1} done. Tap to undo` : `Mark set ${i + 1} done`}
                 aria-pressed={s.done}

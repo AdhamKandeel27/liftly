@@ -8,7 +8,7 @@ import { ExerciseBlock } from "@/components/logger/exercise-block";
 import { RestBar, SessionClock, restTimer } from "@/components/logger/timers";
 import { Card, SyncIndicator, Toggle, useAppBoot } from "@/components/shell";
 import { haptic, useLive, useWakeLock } from "@/lib/client/hooks";
-import { q, remove, save } from "@/lib/client/store";
+import { patch, q, remove } from "@/lib/client/store";
 import { formatDate, formatDuration, isDeloadWeek, programWeek } from "@/lib/dates";
 import type { SetLog, WorkoutSession } from "@/lib/types";
 import { lastPerformance, personalBests, suggestionFor, type LastPerformance } from "@/lib/workout";
@@ -83,7 +83,7 @@ function Logger() {
   const showWarm = warmOpen ?? !warmDone;
   const doneSets = sets.filter((s) => s.done).length;
 
-  const setSession = (patch: Partial<WorkoutSession>) => save("workout_sessions", { ...session, ...patch });
+  const setSession = (changes: Partial<WorkoutSession>) => patch("workout_sessions", session.id, changes);
 
   const finish = async () => {
     const now = new Date();
@@ -291,7 +291,7 @@ function Logger() {
           else delete swaps[sheetEx.id];
           await setSession({ swaps });
           // Re-tag sets not yet done with the new variant.
-          for (const s of byExercise.get(sheetEx.id) ?? []) if (!s.done) await save("set_logs", { ...s, variant });
+          for (const s of byExercise.get(sheetEx.id) ?? []) if (!s.done) await patch("set_logs", s.id, { variant });
           setSheetEx(null);
         }}
       />

@@ -28,7 +28,8 @@ export default function TodayPage() {
 
   if (!settings || !finished || !habits) return <TabShell title="Today">{null}</TabShell>;
 
-  const start = settings.start_date;
+  // Until a start date is chosen (onboarding), nothing counts as missed.
+  const start = settings.start_date ?? today;
   const week = programWeek(start, today);
   const done = finished.map((s) => ({ session_key: s.session_key, date: s.date }));
   const plan = todayPlan(today, done, start);

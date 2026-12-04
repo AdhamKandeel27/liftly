@@ -83,6 +83,14 @@ export async function saveMany<T extends TableName>(table: T, rows: Array<Omit<T
   afterWrite?.();
 }
 
+/** Merge a partial change into the row as currently stored (safe for rapid taps). */
+export async function patch<T extends TableName>(table: T, id: string, changes: Partial<TableRows[T]>): Promise<void> {
+  const db = await idb();
+  const cur = (await db.get(table as never, id as never)) as TableRows[T] | undefined;
+  if (!cur) return;
+  await save(table, { ...cur, ...changes });
+}
+
 /** Soft delete (tombstone) so the deletion syncs. */
 export async function remove<T extends TableName>(table: T, id: string): Promise<void> {
   const db = await idb();

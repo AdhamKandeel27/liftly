@@ -62,6 +62,7 @@ export function syncNow(): Promise<void> {
             body: JSON.stringify(body),
             cache: "no-store",
             credentials: "same-origin",
+            signal: AbortSignal.timeout(25_000), // weak gym signal: give up, retry later
           });
           return { status: res.status, body: res.ok ? ((await res.json()) as PullResponse) : undefined };
         },
@@ -101,4 +102,8 @@ export function startSync() {
   }, 60_000);
   void requestPersistence();
   void syncNow();
+  // Don't block first-run onboarding forever on a slow first pull.
+  setTimeout(() => {
+    if (!status.ready) set({ ready: true });
+  }, 4000);
 }

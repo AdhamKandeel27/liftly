@@ -61,7 +61,14 @@ export function suggestProgression(
   opts: { week?: number; increments?: Partial<Record<ExerciseType, number>> } = {},
 ): Suggestion {
   const work = last.filter((s) => s.done && ((ex.timed ? s.seconds : s.reps) ?? 0) > 0);
-  if (work.length === 0) return { kind: "first-time", text: "First time: pick a weight you can do with good form." };
+  if (work.length === 0) {
+    const text = ex.timed
+      ? "First time: hold as long as you can with good form."
+      : ex.type === "bodyweight"
+        ? "First time: find your reps, stop 2 short of failure."
+        : "First time: pick a weight you can do with good form.";
+    return { kind: "first-time", text };
+  }
 
   const planned = setsForWeek(ex, opts.week ?? 1);
   const value = (s: LoggedSet) => (ex.timed ? s.seconds : s.reps) ?? 0;
