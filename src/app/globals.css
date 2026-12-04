@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+/* Dark is the default; [data-theme="light"] switches. One accent: ember orange. */
+:root {
+  --bg: #0c0e11;
+  --surface: #15181d;
+  --surface-2: #1d2127;
+  --line: #2a2f37;
+  --text: #eef0f2;
+  --muted: #9ba4af;
+  --accent: #ff7a3d;
+  --accent-ink: #1b0b02;
+  --accent-text: #ff8f5c;
+  --accent-soft: color-mix(in oklab, var(--accent) 16%, transparent);
+  --danger: #ff7b7b;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface-2: #eceae4;
+  --line: #d9d6ce;
+  --text: #15171a;
+  --muted: #555c66;
+  --accent: #f0662a;
+  --accent-ink: #1b0b02;
+  --accent-text: #b23f0a;
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
+  --danger: #c0262d;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --font-sans: ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI Variable Display", system-ui, sans-serif;
+  --radius-card: 1.25rem;
+  --ease-snappy: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+/* Numbers never jump while timers tick. */
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+  }
+  .btn,
+  .btn-primary,
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border-radius: 0.9rem;
+    font-weight: 600;
+    transition: transform 120ms var(--ease-snappy), background-color 150ms, opacity 150ms;
+    user-select: none;
+  }
+  .btn:active,
+  .btn-primary:active,
+  .btn-ghost:active {
+    transform: scale(0.97);
+  }
+  .btn:disabled,
+  .btn-primary:disabled,
+  .btn-ghost:disabled {
+    opacity: 0.45;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    min-height: 3.5rem;
+    font-size: 1.0625rem;
+  }
+  .btn-ghost {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3rem;
+    min-height: 3rem;
+    border-radius: 0.9rem;
+    transition: transform 120ms var(--ease-snappy), background-color 150ms;
+  }
+  .btn-icon:active {
+    transform: scale(0.92);
+  }
+  .field {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    min-height: 3rem;
+    padding: 0 0.9rem;
+    color: var(--text);
+  }
+  .field:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+  .label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.animate-rise {
+  animation: rise 220ms var(--ease-snappy) both;
+}
+.animate-sheet {
+  animation: sheet-in 240ms var(--ease-snappy) both;
+}
+.animate-pop {
+  animation: pop 260ms var(--ease-snappy);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Hide number input spinners: we use our own steppers. */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
