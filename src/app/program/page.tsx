@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { SESSION_KEYS, SESSIONS, WARMUP, WEEK_SCHEDULE, OPTIONAL_ACTIVITY, type Exercise } from "@/data/program";
+import { SESSION_KEYS, SESSIONS, WEEK_SCHEDULE, OPTIONAL_ACTIVITY, type Exercise } from "@/data/program";
 import { ExerciseSheet, ExerciseThumb, useMedia } from "@/components/exercise-media";
 import { Card, TabShell } from "@/components/shell";
 import { WEEKDAY_SHORT } from "@/lib/dates";
@@ -32,7 +32,7 @@ export default function ProgramPage() {
           })}
         </ul>
         <p className="mt-3 text-sm text-muted">
-          Fri/Sat: {OPTIONAL_ACTIVITY.examples.toLowerCase()}, {OPTIONAL_ACTIVITY.minMinutes}-{OPTIONAL_ACTIVITY.maxMinutes} min. Every session: 5 min warm-up ({WARMUP.join(", ").toLowerCase()}).
+          Fri/Sat: {OPTIONAL_ACTIVITY.examples.toLowerCase()}, {OPTIONAL_ACTIVITY.minMinutes}-{OPTIONAL_ACTIVITY.maxMinutes} min.
         </p>
       </Card>
 

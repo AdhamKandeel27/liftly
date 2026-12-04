@@ -46,13 +46,6 @@ export interface Session {
   banners?: { weeks: number[]; text: string }[];
 }
 
-export const WARMUP: string[] = [
-  "Easy walking, 2 min",
-  "Cat-cow",
-  "World's greatest stretch",
-  "Bodyweight squats, pause at the bottom",
-];
-
 export const TARGET_MINUTES = { soft: 75, hard: 90 } as const;
 
 export const DELOAD_TEXT = "Deload week: do about two thirds of your sets.";

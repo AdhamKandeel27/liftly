@@ -1,7 +1,7 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { DELOAD_TEXT, EXERCISES, SESSIONS, WARMUP, type Exercise } from "@/data/program";
+import { DELOAD_TEXT, EXERCISES, SESSIONS, type Exercise } from "@/data/program";
 import { ExerciseSheet, useMedia } from "@/components/exercise-media";
 import { IconBack, IconCheck, IconFlame, IconTrash } from "@/components/icons";
 import { ExerciseBlock } from "@/components/logger/exercise-block";
@@ -32,7 +32,6 @@ function Logger() {
   const [sheetEx, setSheetEx] = useState<Exercise | null>(null);
   const [summary, setSummary] = useState(false);
   const [history, setHistory] = useState<{ last: Map<string, LastPerformance | null>; all: SetLog[]; sessions: Map<string, WorkoutSession> } | null>(null);
-  const [warmOpen, setWarmOpen] = useState<boolean | null>(null);
 
   const editing = !!session?.finished_at && !summary;
   useWakeLock(!!session && !session.finished_at);
@@ -79,8 +78,6 @@ function Logger() {
   const program = SESSIONS[session.session_key];
   const week = Math.max(1, programWeek(settings.start_date, session.date));
   const banners = (program.banners ?? []).filter((b) => b.weeks.includes(week));
-  const warmDone = WARMUP.every((_, i) => session.warmup[i]);
-  const showWarm = warmOpen ?? !warmDone;
   const doneSets = sets.filter((s) => s.done).length;
 
   const setSession = (changes: Partial<WorkoutSession>) => patch("workout_sessions", session.id, changes);
@@ -197,44 +194,6 @@ function Logger() {
             {b.text}
           </div>
         ))}
-
-        {/* Warm-up */}
-        <div className="card">
-          <button type="button" className="flex min-h-14 w-full items-center justify-between px-4" onClick={() => setWarmOpen(!showWarm)} aria-expanded={showWarm}>
-            <span className="font-semibold">Warm-up · 5 min</span>
-            <span className="num text-sm text-muted">
-              {session.warmup.filter(Boolean).length}/{WARMUP.length}
-            </span>
-          </button>
-          {showWarm && (
-            <ul className="px-2 pb-2">
-              {WARMUP.map((w, i) => {
-                const on = !!session.warmup[i];
-                return (
-                  <li key={w}>
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={on}
-                      className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-left"
-                      onClick={() => {
-                        haptic(10);
-                        const next = WARMUP.map((_, j) => (j === i ? !on : !!session.warmup[j]));
-                        void setSession({ warmup: next });
-                        if (next.every(Boolean)) setWarmOpen(false);
-                      }}
-                    >
-                      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${on ? "bg-accent text-accent-ink" : "border-2 border-line"}`}>
-                        {on && <IconCheck size={16} />}
-                      </span>
-                      <span className={on ? "text-muted line-through" : ""}>{w}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
 
         {program.exercises.map((ex) => {
           let tag: string | undefined;
