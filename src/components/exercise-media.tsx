@@ -109,7 +109,7 @@ export function ExerciseSheet({
       )}
 
       <p className="num mt-5 text-sm text-muted">
-        {exercise.sets} sets · {range} · rest {exercise.restSeconds}s
+        {exercise.sets} sets · {range} · rest {exercise.restSeconds} s
       </p>
       {exercise.note && <p className="mt-3 text-[15px] leading-relaxed">{exercise.note}</p>}
       {exercise.cues && exercise.cues.length > 0 && (

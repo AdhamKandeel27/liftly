@@ -80,13 +80,13 @@ export default function SettingsPage() {
           <div>
             <span className="label">Starting body weight</span>
             <div className="mt-2">
-              <Stepper label="Starting body weight" value={settings.body_weight} onChange={(v) => v && update({ body_weight: v })} step={0.5} decimal suffix="kg" />
+              <Stepper label="Starting body weight" value={settings.body_weight} onChange={(v) => v && update({ body_weight: v })} step={0.5} decimal unit="kg" />
             </div>
           </div>
           <div>
             <span className="label">Height</span>
             <div className="mt-2">
-              <Stepper label="Height" value={settings.height_cm} onChange={(v) => v && update({ height_cm: v })} step={1} suffix="cm" />
+              <Stepper label="Height" value={settings.height_cm} onChange={(v) => v && update({ height_cm: v })} step={1} unit="cm" />
             </div>
           </div>
           <div className="flex min-h-12 items-center justify-between">
@@ -100,9 +100,9 @@ export default function SettingsPage() {
           <p className="mt-1 text-xs text-muted">Used by the progression hint. Per-exercise overrides live in program.ts.</p>
           <div className="mt-3 space-y-3">
             {TYPES.map(({ type, label }) => (
-              <div key={type} className="flex items-center gap-3">
-                <span className="flex-1 text-[15px]">{label}</span>
-                <div className="w-44">
+              <div key={type} className="flex flex-col gap-1.5 min-[400px]:flex-row min-[400px]:items-center min-[400px]:gap-3">
+                <span className="min-w-0 flex-1 text-[15px]">{label}</span>
+                <div className="min-[400px]:w-44">
                   <Stepper
                     label={`${label} increment`}
                     value={settings.increments[type] ?? DEFAULT_INCREMENTS[type]}
@@ -110,7 +110,7 @@ export default function SettingsPage() {
                     step={0.5}
                     min={0.5}
                     decimal
-                    suffix="kg"
+                    unit="kg"
                   />
                 </div>
               </div>

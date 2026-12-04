@@ -66,8 +66,8 @@ export function SyncIndicator() {
   if (s.state === "locked") {
     return (
       <a href="/unlock" className="flex min-h-12 items-center gap-2 px-2 text-xs text-danger" aria-live="polite">
-        <span className={`h-2 w-2 rounded-full ${color}`} />
-        {text}
+        <span className={`h-2 w-2 shrink-0 rounded-full ${color}`} />
+        <span className="whitespace-nowrap max-[359px]:sr-only">{text}</span>
       </a>
     );
   }
@@ -79,8 +79,10 @@ export function SyncIndicator() {
       aria-live="polite"
       aria-label={`Sync status: ${text}. Tap to sync now.`}
     >
-      <span className={`h-2 w-2 rounded-full ${color}`} />
-      {text}
+      <span className={`h-2 w-2 shrink-0 rounded-full ${color}`} />
+      <span className="whitespace-nowrap max-[359px]:sr-only" aria-hidden>
+        {text}
+      </span>
     </button>
   );
 }
@@ -99,8 +101,8 @@ export function TabShell({ title, children, right }: { title: string; children: 
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
       <header className="pt-safe sticky top-0 z-20 bg-bg/90 backdrop-blur">
         <div className="flex items-center justify-between px-4">
-          <h1 className="py-3 text-xl font-semibold tracking-tight">{title}</h1>
-          <div className="flex items-center">
+          <h1 className="min-w-0 truncate py-3 text-xl font-semibold tracking-tight">{title}</h1>
+          <div className="flex shrink-0 items-center">
             {right}
             <SyncIndicator />
             <Link href="/settings" className="btn-icon text-muted" aria-label="Settings">

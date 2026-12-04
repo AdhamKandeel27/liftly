@@ -114,9 +114,9 @@ export default function ProgressPage() {
             {ma.get(latest?.date ?? "") ?? currentBw}
             <span className="ml-1 text-base font-normal text-muted">kg avg</span>
           </p>
-          <div className="mt-3 grid grid-cols-[1fr_1fr] gap-2">
-            <Stepper label="Weight today" value={bw} onChange={setBw} step={0.1} decimal suffix="kg" />
-            <Stepper label="Waist today (optional)" value={waist} onChange={setWaist} step={0.5} decimal suffix="cm" />
+          <div className="mt-3 grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
+            <Stepper label="Body weight today" caption="Weight" unit="kg" value={bw} onChange={setBw} step={0.1} decimal />
+            <Stepper label="Waist today, optional" caption="Waist (optional)" unit="cm" value={waist} onChange={setWaist} step={0.5} decimal />
           </div>
           <button type="button" className="btn-ghost mt-2 w-full" onClick={() => void saveMetric()}>
             {todayEntry ? "Update today" : "Log today"}

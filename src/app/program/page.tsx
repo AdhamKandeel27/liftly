@@ -6,9 +6,10 @@ import { Card, TabShell } from "@/components/shell";
 import { WEEKDAY_SHORT } from "@/lib/dates";
 
 function range(e: Exercise) {
-  const sets = e.setsByWeek?.length ? `${e.sets}→${e.setsByWeek.at(-1)!.sets}` : String(e.sets);
-  if (e.repMin === null) return `${sets} × 2 short of failure`;
-  return `${sets} × ${e.repMin}-${e.repMax}${e.timed ? " s" : ""}`;
+  const last = e.setsByWeek?.at(-1);
+  const sets = last ? `${e.sets} sets (${last.sets} from week ${last.fromWeek})` : `${e.sets} sets`;
+  if (e.repMin === null) return `${sets} · 2 reps short of failure`;
+  return `${sets} · ${e.repMin}-${e.repMax} ${e.timed ? "s" : "reps"}`;
 }
 
 export default function ProgramPage() {
@@ -65,7 +66,7 @@ export default function ProgramPage() {
                         <span className="truncate text-[15px] font-medium">{e.name}</span>
                       </span>
                       <span className="num block text-xs text-muted">
-                        {range(e)} · {e.restSeconds}s rest{e.optional ? " · optional" : ""}
+                        {range(e)} · rest {e.restSeconds} s{e.optional ? " · optional" : ""}
                       </span>
                       {e.note && <span className="mt-0.5 line-clamp-1 block text-xs text-muted">{e.note}</span>}
                     </span>

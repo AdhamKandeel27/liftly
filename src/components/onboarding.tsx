@@ -41,7 +41,7 @@ export function Onboarding() {
           <div>
             <span className="label">Body weight today</span>
             <div className="mt-2">
-              <Stepper label="Body weight" value={weight} onChange={setWeight} step={0.5} decimal suffix="kg" size="lg" />
+              <Stepper label="Body weight" value={weight} onChange={setWeight} step={0.5} decimal unit="kg" size="lg" />
             </div>
           </div>
         </div>

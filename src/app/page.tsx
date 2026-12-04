@@ -137,7 +137,7 @@ export default function TodayPage() {
               <Toggle label="Did an activity" checked={todayHabit.activity_done} onChange={(v) => setHabit({ activity_done: v, activity_minutes: v ? (todayHabit.activity_minutes ?? 45) : todayHabit.activity_minutes })} />
               {todayHabit.activity_done && (
                 <div className="mt-3">
-                  <Stepper label="Minutes" value={todayHabit.activity_minutes} onChange={(v) => setHabit({ activity_minutes: v })} step={5} suffix="min" />
+                  <Stepper label="Activity minutes" caption="Duration" unit="min" value={todayHabit.activity_minutes} onChange={(v) => setHabit({ activity_minutes: v })} step={5} />
                 </div>
               )}
             </div>

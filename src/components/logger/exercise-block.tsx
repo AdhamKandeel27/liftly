@@ -28,8 +28,9 @@ interface Props {
 }
 
 function rangeText(ex: Exercise) {
-  if (ex.repMin === null) return `${ex.sets} × to 2 short of failure`;
-  return `${ex.sets} × ${ex.repMin}-${ex.repMax}${ex.timed ? " s" : ""}`;
+  const sets = `${ex.sets} ${ex.sets === 1 ? "set" : "sets"}`;
+  if (ex.repMin === null) return `${sets} · 2 reps short of failure`;
+  return `${sets} · ${ex.repMin}-${ex.repMax} ${ex.timed ? "s" : "reps"}`;
 }
 
 export function ExerciseBlock({ ex, tag, session, sets, last, suggestion, settings, media, week, onOpen, onAllDone }: Props) {
@@ -41,6 +42,23 @@ export function ExerciseBlock({ ex, tag, session, sets, last, suggestion, settin
   const firstOpen = sets.findIndex((s) => !s.done);
   const active = expanded ?? (firstOpen === -1 ? null : firstOpen);
   const step = incrementFor(ex, settings.increments) || 2.5;
+  const weighted = !ex.timed && ex.type !== "bodyweight";
+
+  /** What still needs entering before a set can be marked done, or null. */
+  const missing = (s: SetLog): string | null => {
+    if (ex.timed) return s.seconds ? null : "Use the stopwatch or enter the seconds";
+    if (weighted && s.weight === null) return "Enter the weight";
+    if (!s.reps) return "Enter the reps";
+    return null;
+  };
+
+  /** Compact text for a set row: always shows every field, "?" where empty. */
+  const rowText = (s: SetLog): string => {
+    if (ex.timed) return s.seconds ? `${s.seconds} s` : "? s";
+    const reps = s.reps ?? "?";
+    if (!weighted) return `${reps} reps`;
+    return `${s.weight ?? "?"} kg × ${reps}`;
+  };
 
   const setSession = (changes: Partial<WorkoutSession>) => void patch("workout_sessions", session.id, changes);
 
@@ -134,7 +152,7 @@ export function ExerciseBlock({ ex, tag, session, sets, last, suggestion, settin
             {variant && <span className="block text-xs text-muted">instead of {ex.name}</span>}
           </button>
           <p className="num mt-0.5 text-xs text-muted">
-            {rangeText(ex)} · rest {ex.restSeconds}s
+            {rangeText(ex)} · rest {ex.restSeconds} s
           </p>
         </div>
         <div className="-mt-1 -mr-2 flex">
@@ -173,14 +191,25 @@ export function ExerciseBlock({ ex, tag, session, sets, last, suggestion, settin
                 <TimedSet row={s} onDone={(secs) => void complete(s, { seconds: secs })} onChange={(p) => void patch("set_logs", s.id, p)} />
               ) : (
                 <div className="space-y-2">
-                  {ex.type !== "bodyweight" && (
-                    <Stepper label={`Set ${i + 1} weight`} value={s.weight} onChange={(v) => edit(s, "weight", v)} step={step} decimal suffix="kg" size="lg" />
+                  {weighted && (
+                    <Stepper label={`Set ${i + 1} weight`} caption="Weight" unit="kg" value={s.weight} onChange={(v) => edit(s, "weight", v)} step={step} decimal size="lg" />
                   )}
-                  <Stepper label={`Set ${i + 1} reps`} value={s.reps} onChange={(v) => edit(s, "reps", v)} step={1} suffix="reps" size="lg" />
-                  <button type="button" className="btn-primary w-full" onClick={() => (s.done ? setExpanded(null) : void complete(s))}>
+                  <Stepper label={`Set ${i + 1} reps`} caption="Reps" value={s.reps} onChange={(v) => edit(s, "reps", v)} step={1} size="lg" />
+                  <button
+                    type="button"
+                    className="btn-primary w-full"
+                    disabled={!!missing(s)}
+                    aria-describedby={missing(s) ? `need-${s.id}` : undefined}
+                    onClick={() => (s.done ? setExpanded(null) : void complete(s))}
+                  >
                     <IconCheck size={22} />
                     {s.done ? "Save" : "Done"}
                   </button>
+                  {missing(s) && (
+                    <p id={`need-${s.id}`} className="text-center text-xs text-muted">
+                      {missing(s)}
+                    </p>
+                  )}
                 </div>
               )}
             </li>
@@ -189,12 +218,12 @@ export function ExerciseBlock({ ex, tag, session, sets, last, suggestion, settin
               <button type="button" className="flex min-h-14 flex-1 items-center gap-3 text-left" onClick={() => setExpanded(i)} aria-label={`Edit set ${i + 1}`}>
                 <span className="num w-5 text-sm text-muted">{i + 1}</span>
                 <span className={`num text-lg ${s.done ? "font-semibold" : "text-muted"}`}>
-                  {ex.timed && !s.seconds ? "–" : formatSets([s], ex.timed) || "–"}
+                  {rowText(s)}
                 </span>
               </button>
               <button
                 type="button"
-                onClick={() => (s.done ? undo(s) : ex.timed && !s.seconds ? setExpanded(i) : void complete(s))}
+                onClick={() => (s.done ? undo(s) : missing(s) ? setExpanded(i) : void complete(s))}
                 className={`btn-icon mr-2 h-12 w-12 ${s.done ? "animate-pop bg-accent text-accent-ink" : "border-2 border-line text-muted"}`}
                 aria-label={s.done ? `Set ${i + 1} done. Tap to undo` : `Mark set ${i + 1} done`}
                 aria-pressed={s.done}
@@ -260,9 +289,9 @@ function TimedSet({ row, onDone, onChange }: { row: SetLog; onDone: (secs: numbe
       {!since && (
         <div className="flex gap-2">
           <div className="flex-1">
-            <Stepper label="Seconds" value={row.seconds} onChange={(v) => onChange({ seconds: v })} step={5} suffix="sec" />
+            <Stepper label="Seconds" caption="Time" unit="s" value={row.seconds} onChange={(v) => onChange({ seconds: v })} step={5} />
           </div>
-          <button type="button" className="btn-primary min-h-12 px-5" onClick={() => onDone(row.seconds ?? 0)} disabled={!row.seconds}>
+          <button type="button" className="btn-primary min-h-14 shrink-0 px-5" onClick={() => onDone(row.seconds ?? 0)} disabled={!row.seconds}>
             <IconCheck size={20} /> Done
           </button>
         </div>
