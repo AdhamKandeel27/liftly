@@ -11,7 +11,7 @@ interface Rest {
   total: number;
   label: string;
 }
-const KEY = "showup-rest";
+const KEY = "liftly-rest";
 let rest: Rest | null = null;
 const subs = new Set<() => void>();
 function load() {

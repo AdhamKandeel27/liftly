@@ -1,4 +1,4 @@
--- Showup: single-user workout tracker schema.
+-- Liftly: single-user workout tracker schema.
 -- No user_id columns: there is exactly one user. Access is only through the
 -- app's server routes using the service role key. RLS is enabled with NO
 -- policies, so the anon and authenticated roles can never read or write.

@@ -1,4 +1,4 @@
-# Showup
+# Liftly
 
 A personal, single-user workout tracker. It's an installable PWA built with Next.js, IndexedDB and Supabase. Built for the gym floor: one-handed, offline-first, no login screen.
 

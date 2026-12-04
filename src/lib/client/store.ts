@@ -177,14 +177,14 @@ export const q = {
 
 export async function exportAll(): Promise<Record<string, unknown>> {
   const db = await idb();
-  const data: Record<string, unknown> = { app: "showup", version: 1, exported_at: now() };
+  const data: Record<string, unknown> = { app: "liftly", version: 1, exported_at: now() };
   for (const t of TABLES) data[t] = await db.getAll(t as never);
   return data;
 }
 
 export async function importAll(data: unknown): Promise<number> {
-  if (typeof data !== "object" || data === null || (data as { app?: unknown }).app !== "showup") {
-    throw new Error("Not a Showup export file.");
+  if (typeof data !== "object" || data === null || (data as { app?: unknown }).app !== "liftly") {
+    throw new Error("Not a Liftly export file.");
   }
   let n = 0;
   for (const t of TABLES) {

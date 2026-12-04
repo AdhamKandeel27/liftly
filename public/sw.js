@@ -1,4 +1,4 @@
-/* Showup service worker.
+/* Liftly service worker.
  *
  * Rules:
  * - Never touches /api/* or any non-GET request: data always comes from the
@@ -10,9 +10,9 @@
  * - Public exercise images from Supabase Storage: stale-while-revalidate.
  */
 const VERSION = "v1";
-const PAGES = `showup-pages-${VERSION}`;
-const ASSETS = `showup-assets-${VERSION}`;
-const IMAGES = `showup-images-${VERSION}`;
+const PAGES = `liftly-pages-${VERSION}`;
+const ASSETS = `liftly-assets-${VERSION}`;
+const IMAGES = `liftly-images-${VERSION}`;
 const SHELL = ["/", "/history", "/progress", "/program", "/settings", "/workout"];
 const MAX_IMAGES = 80;
 

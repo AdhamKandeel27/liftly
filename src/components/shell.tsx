@@ -12,7 +12,7 @@ export function applyTheme(theme: "dark" | "light") {
   if (theme === "light") document.documentElement.dataset.theme = "light";
   else delete document.documentElement.dataset.theme;
   try {
-    localStorage.setItem("showup-theme", theme);
+    localStorage.setItem("liftly-theme", theme);
   } catch {
     /* private mode */
   }

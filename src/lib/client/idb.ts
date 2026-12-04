@@ -3,7 +3,7 @@ import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import type { QueueEntry } from "@/lib/sync/queue";
 import type { BodyMetric, DailyHabit, ExerciseMedia, SetLog, UserSettings, WorkoutSession } from "@/lib/types";
 
-interface ShowupDB extends DBSchema {
+interface LiftlyDB extends DBSchema {
   workout_sessions: { key: string; value: WorkoutSession; indexes: { by_date: string } };
   set_logs: { key: string; value: SetLog; indexes: { by_session: string; by_exercise: string } };
   body_metrics: { key: string; value: BodyMetric };
@@ -14,11 +14,11 @@ interface ShowupDB extends DBSchema {
   meta: { key: string; value: { key: string; value: unknown } };
 }
 
-let dbp: Promise<IDBPDatabase<ShowupDB>> | null = null;
+let dbp: Promise<IDBPDatabase<LiftlyDB>> | null = null;
 
-export function idb(): Promise<IDBPDatabase<ShowupDB>> {
+export function idb(): Promise<IDBPDatabase<LiftlyDB>> {
   if (!dbp) {
-    dbp = openDB<ShowupDB>("showup", 1, {
+    dbp = openDB<LiftlyDB>("liftly", 1, {
       upgrade(db) {
         const ws = db.createObjectStore("workout_sessions", { keyPath: "id" });
         ws.createIndex("by_date", "date");

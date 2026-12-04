@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { safeNext } from "@/lib/access";
 
-export const metadata: Metadata = { title: "Unlock · Showup" };
+export const metadata: Metadata = { title: "Unlock · Liftly" };
 export const dynamic = "force-dynamic";
 
 const ERRORS: Record<string, string> = {
@@ -21,7 +21,7 @@ export default async function UnlockPage(props: PageProps<"/unlock">) {
       <div className="mx-auto w-full max-w-sm">
         <div className="mb-10 flex items-center gap-3">
           <span aria-hidden className="inline-block h-9 w-9 rounded-full border-[5px] border-accent" />
-          <span className="text-2xl font-semibold tracking-tight">Showup</span>
+          <span className="text-2xl font-semibold tracking-tight">Liftly</span>
         </div>
         {/* Plain HTML form: works without JS and inside the installed PWA. */}
         <form method="post" action="/api/unlock" className="space-y-4">

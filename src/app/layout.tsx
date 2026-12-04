@@ -2,11 +2,11 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Showup",
+  title: "Liftly",
   description: "Personal workout tracker",
   manifest: "/manifest.webmanifest",
-  applicationName: "Showup",
-  appleWebApp: { capable: true, title: "Showup", statusBarStyle: "black-translucent" },
+  applicationName: "Liftly",
+  appleWebApp: { capable: true, title: "Liftly", statusBarStyle: "black-translucent" },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192" }],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 };
 
 // Apply the saved theme before first paint (no flash).
-const themeScript = `try{var t=localStorage.getItem('showup-theme');if(t==='light')document.documentElement.dataset.theme='light'}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem('liftly-theme');if(t==='light')document.documentElement.dataset.theme='light'}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

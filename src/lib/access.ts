@@ -5,9 +5,9 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
  * HMAC derived from it, so rotating APP_ACCESS_KEY invalidates every cookie.
  */
 
-export const ACCESS_COOKIE = "showup_access";
+export const ACCESS_COOKIE = "liftly_access";
 export const COOKIE_MAX_AGE = 400 * 24 * 60 * 60; // 400 days, the browser maximum
-const TOKEN_CONTEXT = "showup-access-v1";
+const TOKEN_CONTEXT = "liftly-access-v1";
 const MIN_KEY_LENGTH = 16;
 
 function sha256(s: string): Buffer {
