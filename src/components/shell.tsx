@@ -2,13 +2,29 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { useSyncStatus } from "@/lib/client/hooks";
+import { useLive, useSyncStatus } from "@/lib/client/hooks";
+import { q } from "@/lib/client/store";
 import { startSync, syncNow } from "@/lib/client/sync";
 import { IconHistory, IconProgram, IconProgress, IconSettings, IconToday } from "./icons";
 import { Onboarding } from "./onboarding";
 
+export function applyTheme(theme: "dark" | "light") {
+  if (theme === "light") document.documentElement.dataset.theme = "light";
+  else delete document.documentElement.dataset.theme;
+  try {
+    localStorage.setItem("showup-theme", theme);
+  } catch {
+    /* private mode */
+  }
+}
+
 /** Starts background sync and registers the service worker once per page load. */
 export function useAppBoot() {
+  const settings = useLive(() => q.settings());
+  const theme = settings && settings.updated_at !== new Date(0).toISOString() ? settings.theme : null;
+  useEffect(() => {
+    if (theme) applyTheme(theme); // follow the synced setting across devices
+  }, [theme]);
   useEffect(() => {
     startSync();
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
