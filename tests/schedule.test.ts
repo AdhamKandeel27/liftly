@@ -52,27 +52,28 @@ describe("program week", () => {
 
 describe("schedule", () => {
   it("maps weekdays to sessions", () => {
-    expect([SUN, MON, TUE, WED, THU, FRI, SAT].map(plannedFor)).toEqual(["s1", "s2", "rest", "s3", "s4", "optional", "optional"]);
+    expect([SUN, MON, TUE, WED, THU, FRI, SAT].map(plannedFor)).toEqual(["s1", "s2", "s3", "s4", "rest", "optional", "optional"]);
   });
 
   it("finds sessions missed earlier this week", () => {
     const done: DoneSession[] = [{ session_key: "s1", date: SUN }];
-    expect(missedSessions(WED, done, SUN)).toEqual(["s2"]);
+    expect(missedSessions(TUE, done, SUN)).toEqual(["s2"]);
     expect(missedSessions(FRI, done, SUN)).toEqual(["s2", "s3", "s4"]);
   });
 
   it("a session made up later in the week is no longer missed", () => {
     const done: DoneSession[] = [
       { session_key: "s1", date: SUN },
-      { session_key: "s2", date: TUE },
+      { session_key: "s2", date: TUE }, // Monday's session done on Tuesday
+      { session_key: "s3", date: WED }, // Tuesday's session done on Wednesday
     ];
-    expect(missedSessions(WED, done, SUN)).toEqual([]);
+    expect(missedSessions(THU, done, SUN)).toEqual(["s4"]);
   });
 
   it("ignores days before the program start", () => {
     expect(missedSessions(THU, [], THU)).toEqual([]);
-    expect(missedSessions(THU, [], WED)).toEqual(["s3"]);
-    expect(missedSessions(FRI, [], WED)).toEqual(["s3", "s4"]);
+    expect(missedSessions(THU, [], WED)).toEqual(["s4"]);
+    expect(missedSessions(FRI, [], TUE)).toEqual(["s3", "s4"]);
   });
 
   it("does not count today or last week as missed", () => {
@@ -81,8 +82,16 @@ describe("schedule", () => {
 
   it("today plan: scheduled session first, then make-ups on rest days", () => {
     expect(todayPlan(MON, [{ session_key: "s1", date: SUN }], SUN)).toMatchObject({ suggestion: "s2", isMakeUp: false, missed: [] });
-    expect(todayPlan(TUE, [{ session_key: "s1", date: SUN }], SUN)).toMatchObject({ suggestion: "s2", isMakeUp: true, missed: ["s2"] });
-    expect(todayPlan(TUE, [{ session_key: "s1", date: SUN }, { session_key: "s2", date: MON }], SUN)).toMatchObject({ suggestion: null });
+    const firstThree: DoneSession[] = [
+      { session_key: "s1", date: SUN },
+      { session_key: "s2", date: MON },
+      { session_key: "s3", date: TUE },
+    ];
+    // Thursday is the rest day: offer Wednesday's missed session as a make-up
+    expect(todayPlan(THU, firstThree, SUN)).toMatchObject({ suggestion: "s4", isMakeUp: true, missed: ["s4"] });
+    expect(todayPlan(THU, [...firstThree, { session_key: "s4", date: WED }], SUN)).toMatchObject({ suggestion: null });
+    // A training day with an earlier miss: today's session first, the miss listed separately
+    expect(todayPlan(TUE, [{ session_key: "s1", date: SUN }], SUN)).toMatchObject({ suggestion: "s3", isMakeUp: false, missed: ["s2"] });
     // Scheduled day but already done today
     expect(todayPlan(SUN, [{ session_key: "s1", date: SUN }], SUN)).toMatchObject({ plannedDone: true, suggestion: null });
     // Before the program starts nothing is suggested
@@ -92,7 +101,7 @@ describe("schedule", () => {
   it("week strip states", () => {
     const done: DoneSession[] = [{ session_key: "s1", date: SUN }];
     const strip = weekStrip(WED, done, SUN, new Set());
-    expect(strip.map((d) => d.state)).toEqual(["done", "missed", "rest", "planned", "planned", "optional", "optional"]);
+    expect(strip.map((d) => d.state)).toEqual(["done", "missed", "missed", "planned", "rest", "optional", "optional"]);
     expect(strip[3]!.isToday).toBe(true);
     const later = weekStrip(SAT, done, SUN, new Set([FRI]));
     expect(later[5]!.state).toBe("optional-done");

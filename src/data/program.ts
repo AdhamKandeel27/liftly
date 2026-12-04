@@ -295,9 +295,9 @@ export const SESSIONS: Record<SessionKey, Session> = {
 export const WEEK_SCHEDULE: Record<number, SessionKey | "rest" | "optional"> = {
   0: "s1",
   1: "s2",
-  2: "rest",
-  3: "s3",
-  4: "s4",
+  2: "s3",
+  3: "s4",
+  4: "rest",
   5: "optional",
   6: "optional",
 };

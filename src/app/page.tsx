@@ -146,7 +146,7 @@ export default function TodayPage() {
           <Card className="animate-rise">
             <p className="label">Rest day</p>
             <h2 className="mt-1 text-3xl font-semibold tracking-tight">Recover</h2>
-            <p className="mt-1 text-sm text-muted">Walk, eat your protein, sleep. Tomorrow you lift.</p>
+            <p className="mt-1 text-sm text-muted">Walk, eat your protein, sleep well. Recovery is part of the plan.</p>
           </Card>
         )}
 
