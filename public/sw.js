@@ -13,7 +13,7 @@ const VERSION = "v1";
 const PAGES = `liftly-pages-${VERSION}`;
 const ASSETS = `liftly-assets-${VERSION}`;
 const IMAGES = `liftly-images-${VERSION}`;
-const SHELL = ["/", "/history", "/progress", "/program", "/settings", "/workout"];
+const SHELL = ["/", "/history", "/progress", "/program", "/settings", "/workout", "/run"];
 const MAX_IMAGES = 80;
 
 async function cachePages() {

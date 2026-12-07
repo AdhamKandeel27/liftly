@@ -45,6 +45,29 @@ export interface DailyHabit extends SyncFields {
   sleep: boolean;
   activity_done: boolean;
   activity_minutes: number | null;
+  /** Step count for the day, typed in by hand. Missing on rows from before it existed. */
+  steps_count?: number | null;
+}
+
+export type LapKind = "run" | "walk";
+
+/** A session on a track, logged by laps. One session can mix running and walking laps. */
+export interface Run extends SyncFields {
+  date: string; // YYYY-MM-DD (Cairo)
+  /** The tab that is selected: which counter the Lap button adds to. */
+  kind: LapKind;
+  lap_m: number; // metres per lap
+  laps: number; // running laps
+  /** Walking laps. Missing on rows from before walking had its own count. */
+  walk_laps?: number | null;
+  /** Elapsed timer seconds at each lap tapped while the timer ran. */
+  lap_times: number[];
+  /** Whether each timed lap (same order as lap_times) was run or walked; missing = run. */
+  lap_kinds?: LapKind[] | null;
+  /** When the timer was last started; null while the timer is stopped. */
+  timer_started_at: string | null;
+  /** Time banked while stopped (timer) or typed in by hand. */
+  duration_seconds: number | null;
 }
 
 export interface UserSettings extends SyncFields {
@@ -66,6 +89,7 @@ export interface TableRows {
   set_logs: SetLog;
   body_metrics: BodyMetric;
   daily_habits: DailyHabit;
+  runs: Run;
   user_settings: UserSettings;
   exercise_media: ExerciseMedia;
 }
@@ -79,6 +103,7 @@ export const TABLES: TableName[] = [
   "set_logs",
   "body_metrics",
   "daily_habits",
+  "runs",
   "exercise_media",
 ];
 

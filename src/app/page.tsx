@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DELOAD_TEXT, OPTIONAL_ACTIVITY, SESSIONS, SESSION_KEYS, TARGET_MINUTES, type SessionKey } from "@/data/program";
 import { IconChevron, IconFlame } from "@/components/icons";
 import { Card, Sheet, TabShell, Toggle } from "@/components/shell";
@@ -9,8 +9,9 @@ import { Stepper } from "@/components/stepper";
 import { Ring, WeekStripView } from "@/components/today-widgets";
 import { haptic, useLive, useToday } from "@/lib/client/hooks";
 import { q, save } from "@/lib/client/store";
-import { activeSession, startWorkout } from "@/lib/client/workout-actions";
-import { daysBetween, formatDate, isDeloadWeek, programWeek, weekStart, addDays } from "@/lib/dates";
+import { activeSession, startWorkout, uuid } from "@/lib/client/workout-actions";
+import { daysBetween, formatDate, formatDuration, isDeloadWeek, programWeek, weekStart, addDays } from "@/lib/dates";
+import { formatKm, isEmptyRun, isTimerRunning, runKm, runLabel, totalLaps } from "@/lib/run";
 import { scheduledDow, todayPlan, weekStrip, weeklyProgress } from "@/lib/schedule";
 import type { DailyHabit } from "@/lib/types";
 
@@ -23,10 +24,15 @@ export default function TodayPage() {
   const finished = useLive(() => q.finishedSessions());
   const active = useLive(() => activeSession());
   const habits = useLive(() => q.all("daily_habits"));
+  const runs = useLive(() => q.runs());
   const [picker, setPicker] = useState(false);
   const [starting, setStarting] = useState(false);
+  // Load the run screen ahead of time so "Log a run" opens instantly.
+  useEffect(() => {
+    router.prefetch("/run");
+  }, [router]);
 
-  if (!settings || !finished || !habits) return <TabShell title="Today">{null}</TabShell>;
+  if (!settings || !finished || !habits || !runs) return <TabShell title="Today">{null}</TabShell>;
 
   // Until a start date is chosen (onboarding), nothing counts as missed.
   const start = settings.start_date ?? today;
@@ -50,6 +56,14 @@ export default function TodayPage() {
   const setHabit = (patch: Partial<DailyHabit>) => {
     haptic(10);
     void save("daily_habits", { ...todayHabit, ...patch });
+  };
+
+  // Empty runs (just opened, nothing logged) are not worth listing.
+  const todayRuns = runs.filter((r) => r.date === today && !isEmptyRun(r));
+  // Go straight to the run screen; it creates the run there, so nothing flashes here first.
+  const newRun = () => {
+    haptic(20);
+    router.push(`/run?id=${uuid()}&new=1`);
   };
 
   const go = async (key: SessionKey) => {
@@ -184,6 +198,43 @@ export default function TodayPage() {
             </div>
           </div>
           <WeekStripView days={strip} />
+        </Card>
+
+        {/* Runs and walks */}
+        <Card>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="font-medium">Run or walk</p>
+              <p className="text-sm text-muted">Count laps on the track.</p>
+            </div>
+            <button type="button" className="btn-ghost shrink-0" onClick={newRun}>
+              Log a run
+            </button>
+          </div>
+          {todayRuns.length > 0 && (
+            <ul className="mt-3 space-y-2">
+              {todayRuns.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/run?id=${r.id}`} className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-surface-2 px-3 py-2">
+                    <span className="num">
+                      <span className="font-semibold">{formatKm(runKm(r))} km</span>
+                      <span className="text-sm text-muted">
+                        {" "}
+                        · {runLabel(r)} · {totalLaps(r)} laps
+                        {isTimerRunning(r) ? " · timer running" : r.duration_seconds ? ` · ${formatDuration(r.duration_seconds)}` : ""}
+                      </span>
+                    </span>
+                    <IconChevron size={18} className="shrink-0 text-muted" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        {/* Steps */}
+        <Card>
+          <Stepper label="Steps today" caption="Steps today" value={todayHabit.steps_count ?? null} step={500} max={100000} onChange={(v) => setHabit({ steps_count: v })} />
         </Card>
 
         {/* Habits */}

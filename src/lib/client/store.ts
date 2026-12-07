@@ -5,6 +5,7 @@ import {
   DEFAULT_SETTINGS,
   SETTINGS_ID,
   TABLES,
+  type Run,
   type SetLog,
   type TableName,
   type TableRows,
@@ -124,6 +125,7 @@ function normalizeRemote(table: TableName, r: Record<string, unknown>): Record<s
     set_logs: ["weight"],
     body_metrics: ["weight", "waist"],
     user_settings: ["body_weight", "height_cm"],
+    runs: ["lap_m"],
   };
   for (const k of nums[table] ?? []) if (typeof out[k] === "string") out[k] = Number(out[k]);
   return out;
@@ -164,6 +166,14 @@ export const q = {
     const rows = await (await idb()).getAllFromIndex("set_logs", "by_exercise", exerciseId);
     return rows.filter((r) => !r.deleted);
   },
+  async run(id: string): Promise<Run | undefined> {
+    const r = await (await idb()).get("runs", id);
+    return r && !r.deleted ? r : undefined;
+  },
+  /** Newest first. */
+  async runs(): Promise<Run[]> {
+    return (await all("runs")).sort((a, b) => b.date.localeCompare(a.date) || b.updated_at.localeCompare(a.updated_at));
+  },
   async media(): Promise<Record<string, string>> {
     const rows = await all("exercise_media");
     return Object.fromEntries(rows.map((r) => [r.id, r.path]));
@@ -197,10 +207,10 @@ export async function importAll(data: unknown): Promise<number> {
   return n;
 }
 
-/** Tombstone all workout data, metrics and habits (images are kept). */
+/** Tombstone all workout data, runs, metrics and habits (images are kept). */
 export async function resetAll(): Promise<void> {
   const db = await idb();
-  for (const t of ["workout_sessions", "set_logs", "body_metrics", "daily_habits", "user_settings"] as const) {
+  for (const t of ["workout_sessions", "set_logs", "body_metrics", "daily_habits", "runs", "user_settings"] as const) {
     const rows = (await db.getAll(t as never)) as Array<TableRows[typeof t]>;
     await saveMany(t, rows.filter((r) => !r.deleted).map((r) => ({ ...r, deleted: true })));
   }
